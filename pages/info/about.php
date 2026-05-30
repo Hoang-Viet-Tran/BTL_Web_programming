@@ -2,14 +2,6 @@
 session_start();
 include("../../includes/db.php");
 
-function getSetting($conn, $key) {
-    $stmt = $conn->prepare("SELECT value FROM settings WHERE `key`=?");
-    $stmt->bind_param("s", $key);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    return $row ? $row['value'] : '';
-}
 
 $page_title = "Giới thiệu";
 include("../../includes/header.php");
@@ -29,7 +21,7 @@ include("../../includes/header.php");
                 <div class="bg-white p-10 md:p-16 rounded-3xl shadow-xl border border-slate-100">
                     <h2 class="text-3xl font-bold text-secondary mb-8">Câu chuyện của Khô Đặc Sản</h2>
                     <div class="text-slate-600 leading-relaxed space-y-6">
-                        <?= nl2br(getSetting($conn, 'about_page_full')) ?: 'Nội dung đang được cập nhật...' ?>
+                        <?= nl2br($settings['about_page_full'] ?? 'Nội dung đang được cập nhật...') ?>
                     </div>
                     
                     <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 text-center pt-12 border-t border-slate-100">

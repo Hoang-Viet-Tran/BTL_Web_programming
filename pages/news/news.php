@@ -56,7 +56,11 @@ include("../../includes/header.php");
                 <?php while($row = $news_res->fetch_assoc()): ?>
                     <article class="bg-white rounded-3xl shadow-sm hover:shadow-xl transition-all overflow-hidden border border-slate-100 group">
                         <div class="h-64 bg-slate-100 relative overflow-hidden flex items-center justify-center text-slate-300 text-6xl">
-                            <i class="fas fa-newspaper group-hover:scale-110 transition-transform duration-500"></i>
+                            <?php if ($row['image'] && file_exists("../../uploads/" . $row['image'])): ?>
+                                <img src="../../uploads/<?= $row['image'] ?>" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+                            <?php else: ?>
+                                <i class="fas fa-newspaper group-hover:scale-110 transition-transform duration-500"></i>
+                            <?php endif; ?>
                             <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                         </div>
                         <div class="p-8">

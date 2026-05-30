@@ -1,14 +1,37 @@
 # Website Khô Đặc Sản - Hướng Dẫn Thực Hiện Dự Án 🐟
 
-Website thương mại điện tử chuyên cung cấp các loại khô đặc sản vùng miền, xây dựng trên nền tảng PHP thuần và MySQL. Tài liệu này hướng dẫn chi tiết các thành viên trong nhóm về cấu trúc file, luồng hoạt động và cách thức hoàn thiện dự án.
+Website thương mại điện tử chuyên cung cấp các loại khô đặc sản vùng miền, xây dựng trên nền tảng PHP thuần và MySQL.
 
 ---
 
-## 🚀 1. Công Nghệ & Thiết Lập
-*   **Backend**: PHP 7.4+ (Sử dụng MySQLi & Prepared Statements).
-*   **Frontend**: Tailwind CSS (Styling), Font Awesome 6 (Icons).
-*   **Cơ sở dữ liệu**: MySQL (Import file `data.sql`).
-*   **Tài khoản Admin**: `admin` / `123456`.
+## 🛠 1. Cài đặt & Môi trường (Installation)
+
+### Yêu cầu hệ thống:
+*   **Hệ điều hành**: Windows, Linux, hoặc macOS.
+*   **Web Server**: Apache (Khuyến nghị dùng XAMPP, Laragon, hoặc WAMP).
+*   **Phiên bản PHP**: **7.4 trở lên** (Hỗ trợ tốt nhất trên PHP 8.x).
+*   **Cơ sở dữ liệu**: MySQL 5.7+ hoặc MariaDB 10.x.
+*   **Tiện ích PHP cần thiết**: `mysqli`, `session`, `json`, `fileinfo`.
+
+### Các bước cài đặt:
+1.  **Tải mã nguồn**: Download hoặc Clone mã nguồn vào thư mục `htdocs` (của XAMPP) hoặc `www` (của Laragon).
+2.  **Thiết lập Cơ sở dữ liệu**:
+    *   Truy cập `phpMyAdmin`.
+    *   Tạo một cơ sở dữ liệu mới (ví dụ tên là: `kho_dac_san`).
+    *   Import file `data.sql` (nằm trong thư mục gốc của dự án) vào cơ sở dữ liệu vừa tạo.
+3.  **Cấu hình kết nối**:
+    *   Mở file `includes/db.php`.
+    *   Thay đổi các thông tin `$db_name`, `$db_user`, `$db_pass` sao cho khớp với cấu hình máy của bạn.
+4.  **Chạy ứng dụng**:
+    *   Mở trình duyệt và truy cập theo đường dẫn: `http://localhost/ten-thu-muc-du-an/`.
+    *   Tài khoản Admin mặc định: `admin` / `123456`.
+
+---
+
+## 🚀 2. Công Nghệ Sử Dụng
+*   **Backend**: PHP thuần (Procedural PHP) tích hợp MySQLi.
+*   **Frontend**: Tailwind CSS (Framework CSS hiện đại), Font Awesome 6.
+*   **AJAX/Fetch API**: Sử dụng cho các tính năng Giỏ hàng và Sắp xếp sản phẩm không cần tải lại trang.
 
 ---
 

@@ -2,14 +2,6 @@
 session_start();
 include("includes/db.php"); 
 
-function getSetting($conn, $key) {
-    $stmt = $conn->prepare("SELECT value FROM settings WHERE `key`=?");
-    $stmt->bind_param("s", $key);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $row = $result->fetch_assoc();
-    return $row ? $row['value'] : '';
-}
 
 $page_title = "Trang chủ";
 include("includes/header.php"); 
@@ -25,10 +17,10 @@ include("includes/header.php");
     
     <div class="container mx-auto px-4 relative z-20 text-center text-white">
         <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            <?php echo getSetting($conn, 'site_name'); ?>
+            <?= $settings['site_name'] ?? 'Khô Đặc Sản' ?>
         </h1>
         <p class="text-xl md:text-2xl mb-10 max-w-2xl mx-auto text-slate-200">
-            <?php echo getSetting($conn, 'homepage_content'); ?>
+            <?= $settings['homepage_content'] ?? '' ?>
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <a href="pages/products/products.php" class="bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-full font-bold text-lg transition-all transform hover:scale-105">
@@ -117,7 +109,7 @@ include("includes/header.php");
                     Tinh hoa đặc sản khô Việt Nam
                 </h2>
                 <p class="text-slate-600 text-lg mb-8">
-                    <?php echo getSetting($conn, 'about_us'); ?>
+                    <?= $settings['about_us'] ?? '' ?>
                 </p>
                 <div class="grid grid-cols-2 gap-6 mb-10">
                     <div class="flex items-center gap-4">

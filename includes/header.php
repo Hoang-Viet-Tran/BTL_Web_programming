@@ -10,6 +10,17 @@ if (strpos($current_path, '/pages/') !== false) {
 } else {
     $base_path = '';
 }
+
+// Fetch global settings
+$settings = [];
+if (isset($conn)) {
+    $settings_res = $conn->query("SELECT * FROM settings");
+    if ($settings_res) {
+        while ($row = $settings_res->fetch_assoc()) {
+            $settings[$row['key']] = $row['value'];
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -17,7 +28,7 @@ if (strpos($current_path, '/pages/') !== false) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($page_title) ? $page_title . " | " : ""; ?>Khô Đặc Sản</title>
+    <title><?php echo isset($page_title) ? $page_title . " | " : ""; ?><?= $settings['site_name'] ?? 'Khô Đặc Sản' ?></title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -61,7 +72,21 @@ if (strpos($current_path, '/pages/') !== false) {
                     </button>
 
                     <a href="<?= $base_path ?>index.php" class="flex items-center">
-                        <img src="<?= $base_path ?>uploads/logo.png" alt="KHÔ ĐẶC SẢN" class="h-12 md:h-20 w-auto object-contain">
+                        <?php 
+                        $logo_val = $settings['logo'] ?? '';
+                        $is_image = $logo_val && (strpos($logo_val, '.') !== false || strpos($logo_val, 'http') === 0);
+                        ?>
+                        <?php if ($is_image): ?>
+                            <?php if (strpos($logo_val, 'http') === 0): ?>
+                                <img src="<?= $logo_val ?>" alt="Logo" class="h-12 md:h-20 w-auto object-contain">
+                            <?php else: ?>
+                                <img src="<?= $base_path ?>uploads/<?= $logo_val ?>" alt="Logo" class="h-12 md:h-20 w-auto object-contain">
+                            <?php endif; ?>
+                        <?php elseif ($logo_val): ?>
+                            <span class="text-2xl font-black text-primary tracking-tighter"><?= $logo_val ?></span>
+                        <?php else: ?>
+                            <img src="<?= $base_path ?>uploads/logo.png" alt="KHÔ ĐẶC SẢN" class="h-12 md:h-20 w-auto object-contain">
+                        <?php endif; ?>
                     </a>
                     <ul class="hidden lg:flex gap-8 font-bold text-secondary text-[12px] uppercase tracking-widest">
                         <li><a href="<?= $base_path ?>index.php" class="relative group py-2">Trang chủ<span

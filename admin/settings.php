@@ -7,11 +7,31 @@ checkAdmin();
 $message = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    foreach ($_POST['settings'] as $key => $value) {
-        $stmt = $conn->prepare("INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = ?");
-        $stmt->bind_param("sss", $key, $value, $value);
-        $stmt->execute();
+    // Handle Text Settings
+    if (isset($_POST['settings'])) {
+        foreach ($_POST['settings'] as $key => $value) {
+            $stmt = $conn->prepare("INSERT INTO settings (`key`, `value`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value` = ?");
+            $stmt->bind_param("sss", $key, $value, $value);
+            $stmt->execute();
+        }
     }
+
+    // Handle Logo Upload
+    if (isset($_FILES['logo_file']) && $_FILES['logo_file']['error'] == 0) {
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+        $filename = $_FILES['logo_file']['name'];
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        
+        if (in_array($ext, $allowed)) {
+            $new_logo_name = "logo_" . time() . "." . $ext;
+            if (move_uploaded_file($_FILES['logo_file']['tmp_name'], "../uploads/" . $new_logo_name)) {
+                $stmt = $conn->prepare("INSERT INTO settings (`key`, `value`) VALUES ('logo', ?) ON DUPLICATE KEY UPDATE `value` = ?");
+                $stmt->bind_param("ss", $new_logo_name, $new_logo_name);
+                $stmt->execute();
+            }
+        }
+    }
+    
     $message = "Cập nhật cài đặt thành công!";
 }
 
@@ -38,7 +58,7 @@ include("header.php");
 <?php endif; ?>
 
 <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 max-w-4xl">
-    <form method="POST" class="space-y-8">
+    <form method="POST" enctype="multipart/form-data" class="space-y-8">
         <!-- General Info -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
@@ -70,8 +90,41 @@ include("header.php");
                         <input type="text" name="settings[address]" value="<?= $settings['address'] ?? '' ?>" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:border-primary transition-all">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-slate-700 mb-2">Logo Text / URL</label>
-                        <input type="text" name="settings[logo]" value="<?= $settings['logo'] ?? 'KHÔ ĐẶC SẢN' ?>" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:border-primary transition-all">
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Quản lý Logo</label>
+                        <div class="space-y-4 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                            <?php 
+                            $current_logo = $settings['logo'] ?? '';
+                            $is_image = $current_logo && (strpos($current_logo, '.') !== false || strpos($current_logo, 'http') === 0);
+                            ?>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                                    <?php if ($is_image): ?>
+                                        <?php if (strpos($current_logo, 'http') === 0): ?>
+                                            <img src="<?= $current_logo ?>" class="w-full h-full object-contain">
+                                        <?php else: ?>
+                                            <img src="../uploads/<?= $current_logo ?>" class="w-full h-full object-contain">
+                                        <?php endif; ?>
+                                    <?php else: ?>
+                                        <span class="text-xs font-bold text-primary"><?= $current_logo ?: 'LOGO' ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-secondary mb-1">Logo hiện tại</p>
+                                    <p class="text-[10px] text-slate-400">Dùng ảnh (PNG/SVG) để có chất lượng tốt nhất.</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase">Tùy chọn 1: Upload ảnh mới</p>
+                                <input type="file" name="logo_file" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer">
+                            </div>
+
+                            <div class="space-y-2">
+                                <p class="text-[10px] font-bold text-slate-500 uppercase">Tùy chọn 2: Hoặc nhập chữ/URL</p>
+                                <input type="text" name="settings[logo]" value="<?= $settings['logo'] ?? 'KHÔ ĐẶC SẢN' ?>" class="w-full px-4 py-2 rounded-lg border border-slate-200 text-sm outline-none focus:border-primary" placeholder="Ví dụ: My Shop hoặc http://...">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

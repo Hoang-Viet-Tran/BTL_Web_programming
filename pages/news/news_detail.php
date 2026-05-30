@@ -32,11 +32,16 @@ include("../../includes/header.php");
         </nav>
 
         <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
-            <!-- Featured Placeholder -->
-            <div class="h-[400px] bg-slate-100 flex items-center justify-center text-slate-200 text-9xl">
-                <i class="fas fa-newspaper"></i>
+            <!-- Featured Image -->
+            <div
+                class="h-[400px] bg-slate-100 flex items-center justify-center text-slate-200 text-9xl overflow-hidden">
+                <?php if ($news['image'] && file_exists("../../uploads/" . $news['image'])): ?>
+                    <img src="../../uploads/<?= $news['image'] ?>" class="w-full h-full object-cover">
+                <?php else: ?>
+                    <i class="fas fa-newspaper"></i>
+                <?php endif; ?>
             </div>
-            
+
             <div class="p-8 md:p-16">
                 <div class="flex items-center gap-4 mb-8">
                     <div class="flex items-center gap-2 text-slate-500 text-sm">
@@ -63,7 +68,8 @@ include("../../includes/header.php");
                     <div class="flex gap-4">
                         <span class="text-sm font-bold text-secondary">Chia sẻ:</span>
                         <div class="flex gap-3 text-slate-400">
-                            <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="hover:text-primary transition-colors"><i
+                                    class="fab fa-facebook-f"></i></a>
                             <a href="#" class="hover:text-primary transition-colors"><i class="fab fa-twitter"></i></a>
                             <a href="#" class="hover:text-primary transition-colors"><i class="fas fa-link"></i></a>
                         </div>
